@@ -2,7 +2,7 @@
 
 Patram Innovision Hackathon, Track 3. [Patram 1.5](https://huggingface.co/bharatgenai/Patram1.5-7B) reads a bill, and this code decides, value by value, whether to **accept** it, **send it for review**, or **abstain**. A silent error is a wrong value that was accepted.
 
-**[See it decide on 90 bills](https://vishy-mk.github.io/gst-bill-trust/)** (in your browser, saved readings) &middot; [Two-page write-up](docs/writeup.pdf)
+**[See it decide on 90 bills](https://vishy-mk.github.io/gst-bill-trust/)** (in your browser, saved readings) &middot; [Video, 2:48](https://vishy-mk.github.io/gst-bill-trust/demo.mp4) (computer-generated voice) &middot; [Two-page write-up](docs/writeup.pdf)
 
 Results on sets that were scored only after every rule was frozen:
 
