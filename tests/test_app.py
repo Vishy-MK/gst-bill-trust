@@ -21,3 +21,8 @@ def test_answers_to_decision():
 
 def test_labels():
     assert label("items.0.hsn") == "Item 1: HSN" and label("invoice_no") == "Invoice number"
+
+
+def test_failed_checks_are_explained_in_plain_words():
+    page = to_html(run(bill(total="10,729.00")))
+    assert "total in words and in figures are different" in page and "words_match_total" not in page

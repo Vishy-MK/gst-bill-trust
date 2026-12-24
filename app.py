@@ -36,20 +36,38 @@ def decide_from_answers(image, answers):
     return decide(to_bill(full), merge_bands({n: answers[n][0] for n in BANDS}), field_confidence(pieces), bool(scan_problems(image)))
 
 
+CHECKS = dict(
+    items_sum="the item amounts do not add up to the taxable value", cgst_equals_sgst="CGST and SGST should be equal",
+    tax_rate="the tax does not match the rate", total_sum="taxable value + tax + round off does not equal the total",
+    words_match_total="the total in words and in figures are different", tax_type_matches_states="wrong tax type for these two states",
+    seller_gstin_valid="the GSTIN fails its check digit", buyer_gstin_valid="the GSTIN fails its check digit")
+
+
+def explain(reason):
+    if not reason.startswith("failed check: "):
+        return reason
+    name = reason.split(": ", 1)[1]
+    return CHECKS.get(name, "quantity x rate does not equal the amount" if name.endswith("_product") else name)
+
+
 def to_html(decision, problems=()):
+    def text(value, colour, extra=""):  # !important because Gradio restyles text inside HTML blocks
+        return f'<span style="color:{colour} !important;{extra}">{html.escape(str(value))}</span>'
+
     bg, fg, name = COLOURS[decision["status"]]
-    out = [f'<div style="background:{bg};color:{fg};padding:12px 16px;border-radius:6px;margin-bottom:12px">'
-           f'<strong style="font-size:1.2em">{name}</strong><br>{html.escape("; ".join(decision["reasons"]))}'
-           + (f'<br>Scan: {html.escape(", ".join(problems))}' if problems else "") + "</div>"]
+    out = [f'<div style="background:{bg};padding:14px 16px;border-radius:8px;margin-bottom:14px">'
+           + text(name, fg, "font-size:1.35em;font-weight:700;display:block")
+           + text("; ".join([*decision["reasons"], *(f"scan is {p}" for p in problems)]), fg) + "</div>"]
     order = dict(abstain=0, review=1, accept=2)
-    out.append('<table style="width:100%;border-collapse:collapse"><tr><th align="left">Field</th><th align="left">Value</th>'
-               '<th align="left">Decision</th><th align="left">Why</th></tr>')
     for key, f in sorted(decision["fields"].items(), key=lambda kv: order[kv[1]["status"]]):
         bg, fg, name = COLOURS[f["status"]]
-        value = html.escape(str(f["value"])) if f["value"] is not None else "-"
-        out.append(f'<tr style="background:{bg};color:{fg}"><td style="padding:6px 8px">{label(key)}</td><td>{value}</td>'
-                   f'<td>{name}</td><td>{html.escape("; ".join(f["reasons"]))}</td></tr>')
-    return "".join(out) + "</table>"
+        value = f["value"] if f["value"] is not None else "no value given" if f["status"] == "abstain" else "none"
+        why = "; ".join(dict.fromkeys(map(explain, f["reasons"])))
+        out.append(f'<div style="background:{bg};padding:7px 12px;border-radius:6px;margin-bottom:4px">'
+                   '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">'
+                   + "<div>" + text(label(key) + ": ", fg) + text(value, fg, "font-weight:700") + "</div>" + text(name, fg, "font-weight:600") + "</div>"
+                   + ("" if f["status"] == "accept" and "settled" not in why else text(why, fg, "font-size:.88em")) + "</div>")
+    return "".join(out)
 
 
 def main():
@@ -90,10 +108,12 @@ def main():
         with gr.Row():
             if a.replay:
                 with gr.Column():
-                    pick = gr.Dropdown(sorted(bills), label="Test bill")
+                    first = next((b for b in sorted(bills) if b.startswith("mismatch")), sorted(bills)[0])
+                    pick = gr.Dropdown(sorted(bills), value=first, label="Test bill")
                     picture = gr.Image(label="Bill")
                 table = gr.HTML()
                 pick.change(show, pick, [picture, table])
+                demo.load(show, pick, [picture, table])
             else:
                 with gr.Column():
                     picture = gr.Image(type="pil", label="Bill (do not upload real customers' documents)")
