@@ -65,6 +65,19 @@
    "bills_with_silent_error": 24,
    "bills_auto": 11
   },
+  "Round 2 rules": {
+   "bills": 100,
+   "fields": 416,
+   "accepted": 241,
+   "silent_errors": 4,
+   "accuracy_accepted": 0.983402489626556,
+   "to_person": 0.4206730769230769,
+   "errors_stopped": 78,
+   "correct_abstentions": 0,
+   "omitted": 0,
+   "bills_with_silent_error": 4,
+   "bills_auto": 9
+  },
   "Our system": {
    "bills": 100,
    "fields": 416,

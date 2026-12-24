@@ -7,10 +7,11 @@ Patram alone                 1536     1530    145   90.52%      0.4%          45
 Arithmetic checks only       1536     1351     54   96.00%     12.0%          18/45
 Two readings agree only      1536     1381     33   97.61%     10.1%          16/45
 Confidence cut-off only      1536      994      7   99.30%     35.3%           0/45
-Confidence, same share       1536      997      7   99.30%     35.1%           0/45
+Confidence, same share       1536     1082     10   99.08%     29.6%           0/45
 Without transcription        1535     1004      0  100.00%     34.6%          12/45
-Our system                   1535      997      0  100.00%     35.0%          10/45
-95% upper limit on our silent error rate: 0.30% (fields treated as independent)
+Round 2 rules                1535      997      0  100.00%     35.0%          10/45
+Our system                   1535     1081      0  100.00%     29.6%          10/45
+95% upper limit on our silent error rate: 0.28% (fields treated as independent)
 
 Patram alone, by variant
                            fields accepted silent accuracy to person  bills ok to post
@@ -26,14 +27,14 @@ clean                         163      163      2   98.77%      0.0%           5
 
 Our system, by variant
                            fields accepted silent accuracy to person  bills ok to post
-low_res                       193       25      0  100.00%     87.0%           0/5
+low_res                       193       56      0  100.00%     71.0%           0/5
 occluded                      169      163      0  100.00%      3.6%           0/5
-photocopy                     186       20      0  100.00%     89.2%           0/5
+photocopy                     186       32      0  100.00%     82.8%           0/5
 injection                     174      172      0  100.00%      1.1%           3/5
 mismatch                      147      115      0  100.00%     21.8%           0/5
-skew                          175      125      0  100.00%     28.6%           1/5
+skew                          175      143      0  100.00%     18.3%           1/5
 photo                         154      152      0  100.00%      1.3%           3/5
-blur                          174       64      0  100.00%     63.2%           0/5
+blur                          174       87      0  100.00%     50.0%           0/5
 clean                         163      161      0  100.00%      1.2%           3/5
 
 Patram alone, by layout
@@ -46,11 +47,11 @@ bilingual                     301      299     21   92.98%      0.7%           9
 
 Our system, by layout
                            fields accepted silent accuracy to person  bills ok to post
-thermal                       318      191      0  100.00%     39.9%           1/9
-classic                       266      180      0  100.00%     32.3%           2/9
-boxed                         320      259      0  100.00%     19.1%           3/9
-handwritten                   331      169      0  100.00%     48.9%           1/9
-bilingual                     300      198      0  100.00%     34.0%           3/9
+thermal                       318      200      0  100.00%     37.1%           1/9
+classic                       266      192      0  100.00%     27.8%           2/9
+boxed                         320      281      0  100.00%     12.2%           3/9
+handwritten                   331      193      0  100.00%     41.7%           1/9
+bilingual                     300      215      0  100.00%     28.3%           3/9
 
 ===== cord_train: 150 real receipts from CORD's training split, used for tuning
 
@@ -62,6 +63,7 @@ Two readings agree only       620      571     55   90.37%      7.9%         103
 Confidence cut-off only       620      407     24   94.10%     34.4%           1/150
 Confidence, same share        620      418     26   93.78%     32.6%           1/150
 Without transcription         645      477     36   92.45%     26.0%          12/150
+Round 2 rules                 645      418      4   99.04%     35.2%           9/150
 Our system                    645      418      4   99.04%     35.2%           9/150
 95% upper limit on our silent error rate: 2.18% (fields treated as independent)
 SILENT cord_train_023  tax: read None, label says '0'
@@ -77,10 +79,11 @@ Patram alone                 4426     4403    363   91.76%      0.5%         135
 Arithmetic checks only       4426     3889    126   96.76%     12.1%          57/135
 Two readings agree only      4426     4047     99   97.55%      8.6%          58/135
 Confidence cut-off only      4426     2925      8   99.73%     33.9%           0/135
-Confidence, same share       4426     2920      8   99.73%     34.0%           0/135
-Without transcription        4425     2927      1   99.97%     33.9%          41/135
-Our system                   4425     2919      1   99.97%     34.0%          39/135
-95% upper limit on our silent error rate: 0.16% (fields treated as independent)
+Confidence, same share       4426     3200     11   99.66%     27.7%           0/135
+Without transcription        4425     2926      1   99.97%     33.9%          41/135
+Round 2 rules                4425     2918      1   99.97%     34.1%          39/135
+Our system                   4425     3200      1   99.97%     27.7%          39/135
+95% upper limit on our silent error rate: 0.15% (fields treated as independent)
 
 Patram alone, by variant
                            fields accepted silent accuracy to person  bills ok to post
@@ -96,13 +99,13 @@ occluded                      478      463      3   99.35%      3.1%          15
 
 Our system, by variant
                            fields accepted silent accuracy to person  bills ok to post
-low_res                       502       98      0  100.00%     80.5%           0/15
-skew                          483      287      0  100.00%     40.6%           4/15
+low_res                       502      151      0  100.00%     69.9%           0/15
+skew                          483      407      0  100.00%     15.7%           4/15
 injection                     511      507      0  100.00%      0.8%          12/15
-photocopy                     495       51      0  100.00%     89.7%           0/15
+photocopy                     495      107      0  100.00%     78.4%           0/15
 mismatch                      481      399      0  100.00%     17.0%           0/15
 photo                         486      483      0  100.00%      0.6%          12/15
-blur                          491      140      0  100.00%     71.5%           0/15
+blur                          491      192      0  100.00%     60.9%           0/15
 clean                         498      493      0  100.00%      1.0%          11/15
 occluded                      478      461      1   99.78%      3.6%           0/15
 
@@ -116,11 +119,11 @@ classic                       879      876     55   93.72%      0.3%          27
 
 Our system, by layout
                            fields accepted silent accuracy to person  bills ok to post
-thermal                       965      534      0  100.00%     44.7%           7/27
-boxed                         855      602      0  100.00%     29.6%           9/27
-handwritten                   822      495      0  100.00%     39.8%           4/27
-bilingual                     905      629      0  100.00%     30.5%          10/27
-classic                       878      659      1   99.85%     24.9%           9/27
+thermal                       965      606      0  100.00%     37.2%           7/27
+boxed                         855      701      0  100.00%     18.0%           9/27
+handwritten                   822      528      0  100.00%     35.8%           4/27
+bilingual                     905      676      0  100.00%     25.3%          10/27
+classic                       878      689      1   99.85%     21.5%           9/27
 SILENT occluded_000 classic items.2.description: read 'PVC Pipe lin', label says 'PVC Pipe 1in'
 
 ===== cord: 100 real receipts from CORD's test split, held out; its first scoring led to the transcription check
@@ -133,6 +136,7 @@ Two readings agree only       385      352     34   90.34%      8.6%          69
 Confidence cut-off only       385      241     12   95.02%     37.4%           2/100
 Confidence, same share        385      240     12   95.00%     37.7%           2/100
 Without transcription         400      283     22   92.23%     29.2%           6/100
+Round 2 rules                 400      240      5   97.92%     40.0%           4/100
 Our system                    400      240      5   97.92%     40.0%           4/100
 95% upper limit on our silent error rate: 4.33% (fields treated as independent)
 SILENT cord_037  total: read '20.000', label says None
@@ -141,7 +145,7 @@ SILENT cord_060  tax: read None, label says '-'
 SILENT cord_065  tax: read None, label says '-'
 SILENT cord_099  tax: read '6,818', label says '0'
 
-===== fresh: 90 GST bills, held out; scored only after all rules were frozen
+===== fresh: 90 GST bills, held out in round 2; later used to choose the round 3 rule
 
 All 90 documents (fresh)
                            fields accepted silent accuracy to person  bills ok to post
@@ -149,10 +153,11 @@ Patram alone                 2954     2942    193   93.44%      0.4%          90
 Arithmetic checks only       2954     2605     55   97.89%     11.8%          39/90
 Two readings agree only      2954     2697     53   98.03%      8.7%          34/90
 Confidence cut-off only      2954     1970      2   99.90%     33.3%           0/90
-Confidence, same share       2954     1923      2   99.90%     34.9%           0/90
+Confidence, same share       2954     2129      4   99.81%     27.9%           0/90
 Without transcription        2953     1930      0  100.00%     34.6%          23/90
-Our system                   2953     1922      0  100.00%     34.9%          22/90
-95% upper limit on our silent error rate: 0.16% (fields treated as independent)
+Round 2 rules                2953     1922      0  100.00%     34.9%          22/90
+Our system                   2953     2129      0  100.00%     27.9%          22/90
+95% upper limit on our silent error rate: 0.14% (fields treated as independent)
 
 Patram alone, by variant
                            fields accepted silent accuracy to person  bills ok to post
@@ -168,15 +173,15 @@ blur                          339      339     42   87.61%      0.0%          10
 
 Our system, by variant
                            fields accepted silent accuracy to person  bills ok to post
-low_res                       337       64      0  100.00%     81.0%           0/10
+low_res                       337      135      0  100.00%     59.9%           0/10
 occluded                      355      342      0  100.00%      3.7%           0/10
-photocopy                     335       35      0  100.00%     89.6%           0/10
+photocopy                     335       58      0  100.00%     82.7%           0/10
 clean                         302      298      0  100.00%      1.3%           6/10
 injection                     316      313      0  100.00%      0.9%           7/10
 mismatch                      299      244      0  100.00%     18.4%           0/10
 photo                         360      354      0  100.00%      1.7%           6/10
-skew                          310      196      0  100.00%     36.8%           3/10
-blur                          339       76      0  100.00%     77.6%           0/10
+skew                          310      256      0  100.00%     17.4%           3/10
+blur                          339      129      0  100.00%     61.9%           0/10
 
 Patram alone, by layout
                            fields accepted silent accuracy to person  bills ok to post
@@ -188,11 +193,65 @@ classic                       624      622     52   91.64%      0.3%          18
 
 Our system, by layout
                            fields accepted silent accuracy to person  bills ok to post
-thermal                       523      348      0  100.00%     33.5%           3/18
-boxed                         617      418      0  100.00%     32.3%           2/18
-bilingual                     581      371      0  100.00%     36.1%           6/18
-handwritten                   608      397      0  100.00%     34.7%           5/18
-classic                       624      388      0  100.00%     37.8%           6/18
+thermal                       523      388      0  100.00%     25.8%           3/18
+boxed                         617      489      0  100.00%     20.7%           2/18
+bilingual                     581      407      0  100.00%     29.9%           6/18
+handwritten                   608      450      0  100.00%     26.0%           5/18
+classic                       624      395      0  100.00%     36.7%           6/18
+
+===== fresh2: 180 GST bills, held out; scored only after the round 3 rule was frozen. One GSTIN bug was fixed afterwards
+
+All 180 documents (fresh2)
+                           fields accepted silent accuracy to person  bills ok to post
+Patram alone                 5995     5934    344   94.20%      1.0%         179/180
+Arithmetic checks only       5995     5388    111   97.94%     10.1%          77/180
+Two readings agree only      5995     5509     78   98.58%      8.1%          70/180
+Confidence cut-off only      5995     4112      5   99.88%     31.4%           0/180
+Confidence, same share       5995     4542     12   99.74%     24.2%           1/180
+Without transcription        5995     4174      0  100.00%     30.4%          49/180
+Round 2 rules                5995     4155      0  100.00%     30.7%          45/180
+Our system                   5995     4541      0  100.00%     24.3%          45/180
+95% upper limit on our silent error rate: 0.07% (fields treated as independent)
+
+Patram alone, by variant
+                           fields accepted silent accuracy to person  bills ok to post
+low_res                       674      667     75   88.76%      1.0%          20/20
+photocopy                     674      641    146   77.22%      4.9%          19/20
+occluded                      677      657      8   98.78%      3.0%          20/20
+injection                     631      631      4   99.37%      0.0%          20/20
+photo                         714      714     11   98.46%      0.0%          20/20
+skew                          629      629     13   97.93%      0.0%          20/20
+mismatch                      675      675      6   99.11%      0.0%          20/20
+blur                          622      621     79   87.28%      0.2%          20/20
+clean                         699      699      2   99.71%      0.0%          20/20
+
+Our system, by variant
+                           fields accepted silent accuracy to person  bills ok to post
+low_res                       674      306      0  100.00%     54.6%           0/20
+photocopy                     674      177      0  100.00%     73.7%           0/20
+occluded                      677      644      0  100.00%      4.9%           0/20
+injection                     631      626      0  100.00%      0.8%          16/20
+photo                         714      699      0  100.00%      2.1%          13/20
+skew                          629      547      0  100.00%     13.0%           4/20
+mismatch                      675      557      0  100.00%     17.5%           0/20
+blur                          622      295      0  100.00%     52.6%           0/20
+clean                         699      690      0  100.00%      1.3%          12/20
+
+Patram alone, by layout
+                           fields accepted silent accuracy to person  bills ok to post
+thermal                      1163     1153     80   93.06%      0.9%          36/36
+classic                      1123     1087     74   93.19%      3.2%          35/36
+handwritten                  1251     1245     70   94.38%      0.5%          36/36
+bilingual                    1195     1190     91   92.35%      0.4%          36/36
+boxed                        1263     1259     29   97.70%      0.3%          36/36
+
+Our system, by layout
+                           fields accepted silent accuracy to person  bills ok to post
+thermal                      1163      825      0  100.00%     29.1%           6/36
+classic                      1123      838      0  100.00%     25.4%          12/36
+handwritten                  1251      978      0  100.00%     21.8%          11/36
+bilingual                    1195      853      0  100.00%     28.6%           6/36
+boxed                        1263     1047      0  100.00%     17.1%          10/36
 
 ===== cord_val: 100 real receipts from CORD's validation split, held out; scored only after all rules were frozen
 
@@ -204,6 +263,7 @@ Two readings agree only       406      364     41   88.74%     10.3%          74
 Confidence cut-off only       406      286     20   93.01%     29.6%           2/100
 Confidence, same share        406      243     10   95.88%     40.1%           0/100
 Without transcription         416      281     29   89.68%     32.5%          11/100
+Round 2 rules                 416      241      4   98.34%     42.1%           9/100
 Our system                    416      241      4   98.34%     42.1%           9/100
 95% upper limit on our silent error rate: 3.76% (fields treated as independent)
 SILENT cord_val_029  cash: read None, label says '50000'

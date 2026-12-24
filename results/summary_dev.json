@@ -65,7 +65,7 @@
    "bills_with_silent_error": 0,
    "bills_auto": 12
   },
-  "Our system": {
+  "Round 2 rules": {
    "bills": 45,
    "fields": 1535,
    "accepted": 997,
@@ -78,17 +78,30 @@
    "bills_with_silent_error": 0,
    "bills_auto": 10
   },
+  "Our system": {
+   "bills": 45,
+   "fields": 1535,
+   "accepted": 1081,
+   "silent_errors": 0,
+   "accuracy_accepted": 1.0,
+   "to_person": 0.29576547231270356,
+   "errors_stopped": 138,
+   "correct_abstentions": 5,
+   "omitted": 0,
+   "bills_with_silent_error": 0,
+   "bills_auto": 10
+  },
   "Confidence, same share": {
    "bills": 45,
    "fields": 1536,
-   "accepted": 997,
-   "silent_errors": 7,
-   "accuracy_accepted": 0.9929789368104313,
-   "to_person": 0.3509114583333333,
-   "errors_stopped": 139,
+   "accepted": 1082,
+   "silent_errors": 10,
+   "accuracy_accepted": 0.9907578558225508,
+   "to_person": 0.2955729166666667,
+   "errors_stopped": 136,
    "correct_abstentions": 5,
    "omitted": 0,
-   "bills_with_silent_error": 2,
+   "bills_with_silent_error": 3,
    "bills_auto": 0
   }
  },

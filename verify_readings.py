@@ -1,6 +1,6 @@
 """Reads a few bills again with the live model and compares with the saved answers. Needs a GPU.
 
-python verify_readings.py --split fresh --n 5 [--model folder with the weights]
+python verify_readings.py --split fresh2 --n 5 [--model folder with the weights]
 """
 import argparse
 import json
@@ -13,7 +13,7 @@ from PIL import Image
 from gstbill.patram import MODEL_ID, Patram, read_bill
 
 p = argparse.ArgumentParser()
-p.add_argument("--split", default="fresh", choices=["dev", "test", "fresh"])
+p.add_argument("--split", default="fresh2", choices=["dev", "test", "fresh", "fresh2"])
 p.add_argument("--n", type=int, default=5)
 p.add_argument("--seed", type=int, default=0)
 p.add_argument("--model", default=MODEL_ID)

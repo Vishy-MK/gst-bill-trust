@@ -159,6 +159,14 @@ def test_gstin_that_the_check_digit_does_not_confirm_is_left_as_read():
         assert settle_gstin(wrong) == wrong
 
 
+def test_gstin_mixup_with_two_valid_repairs_is_left_as_read():
+    from gstbill.gst import settle_gstin, valid_gstin
+    assert valid_gstin("24ZZHZQ6229OIZ1") and valid_gstin("24ZZHZQ6229O1ZI")
+    assert settle_gstin("24ZZHZQ62290IZI") == "24ZZHZQ62290IZI"
+    f = run(bill(buyer_gstin="24ZZHZQ62290IZI", cgst=None, sgst=None, igst="506.14"))["fields"]["buyer_gstin"]
+    assert f["status"] == "review"
+
+
 def test_settled_gstin_is_accepted_with_the_reason_shown():
     good = "09ZZFDR0390H1Z5"
     b = bill(buyer_gstin="09ZZFDRO390H1Z5", cgst=None, sgst=None, igst="506.14")

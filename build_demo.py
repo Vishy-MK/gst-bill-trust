@@ -1,4 +1,4 @@
-"""Builds the static demo in docs/ (index.html and bills/) from the saved readings of the 90 held-out bills."""
+"""Builds the static demo in docs/ (index.html and bills/) from the saved readings of the 180 held-out bills."""
 import json
 from pathlib import Path
 
@@ -18,7 +18,7 @@ body{font:16px/1.5 "Segoe UI",system-ui,sans-serif;color:#191919;background:#fff
 img{width:100%;border:1px solid #ccc;border-radius:8px}label{margin-right:16px;font-weight:600}select{font:inherit;padding:6px 10px;border:1px solid #999;border-radius:6px;background:#fff;color:#191919;margin:4px 0 16px}
 #note{padding:10px 14px;border-left:4px solid #257de0;background:#f0f6fd;margin-bottom:14px}a{color:#1a5fb0}</style></head><body>
 <h1>Zero silent errors for GST bills</h1>
-<p>Patram 1.5 reads each bill three ways. The system then accepts a value, sends it to a person, or gives no value. These are its real decisions on 90 generated bills it was never tuned on. The readings are saved, so nothing runs live here.
+<p>Patram 1.5 reads each bill three ways. The system then accepts a value, sends it to a person, or gives no value. These are its real decisions on 180 generated bills that were kept out of tuning. The readings are saved, so nothing runs live here.
 <a href="https://github.com/Vishy-MK/gst-bill-trust">Code, and how to try your own bill</a> &middot; <a href="writeup.pdf">Write-up</a></p>
 <label>Kind of bill <select id="kind"></select></label><label>Bill <select id="bill"></select></label>
 <div class="row"><img id="image" alt="The bill"><div><div id="note"></div><div id="out"></div></div></div>
@@ -26,17 +26,19 @@ img{width:100%;border:1px solid #ccc;border-radius:8px}label{margin-right:16px;f
 for(const k in N)$("kind").add(new Option(N[k],k));
 function kind(){$("bill").replaceChildren();Object.keys(D).filter(i=>i.startsWith($("kind").value+"_")).forEach((i,n)=>$("bill").add(new Option("Example "+(n+1),i)));show()}
 function show(){const d=D[$("bill").value];$("image").src="bills/"+$("bill").value+".webp";$("note").textContent=d.note;$("out").innerHTML=d.html}
-$("kind").onchange=kind;$("bill").onchange=show;{const h=location.hash.slice(1),k=h.slice(0,-4);$("kind").value=N[k]?k:"photocopy";kind();if(D[h]){$("bill").value=h;show()}}</script></body></html>"""
+$("kind").onchange=kind;$("bill").onchange=show;{const h=location.hash.slice(1),k=h.slice(0,-4);$("kind").value=N[k]?k:"photocopy";kind();$("bill").value=D[h]?h:N[k]?k+"_000":"photocopy_015";show()}</script></body></html>"""
 
 
 def main():
-    labels, poor, schema, bands = load_split("fresh", Path("data"))
-    bills = load_bills("results/readings_fresh.jsonl")
+    labels, poor, schema, bands = load_split("fresh2", Path("data"))
+    bills = load_bills("results/readings_fresh2.jsonl")
     out = Path("docs/bills")
     out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob("*.webp"):
+        old.unlink()
     data = {}
     for i, (full, zoom, conf, text) in sorted(bills.items()):
-        image = Image.open(Path("data/fresh") / labels[i]["image"]).convert("RGB")
+        image = Image.open(Path("data/fresh2") / labels[i]["image"]).convert("RGB")
         d = decide(full, zoom, conf, poor[i], text=text)
         count = lambda x: sum(f["status"] == "accept" and not same(k, f["value"], t) for k, t, f in field_results([(labels[i]["truth"], x)]))
         plain, ours = count(baseline_decisions(full)), count(d)

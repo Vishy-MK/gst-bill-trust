@@ -32,17 +32,19 @@ def settle_gstin(value):
     """Undo letter/digit mix-ups (O/0, I/1, S/5, B/8, Z/2) that the GSTIN format rules out.
 
     Positions are fixed (2 digits, 5 letters, 4 digits, 1 letter, 1 either, Z, check character), so the
-    fix is forced, and it is used only when the check character confirms it. Otherwise returns the value as read.
+    fix is forced, and it is used only when the check character confirms it. The entity code and the check
+    character can each be a letter or a digit, so if another reading of those two also passes, nothing is settled.
+    Otherwise returns the value as read.
     """
     s = re.sub(r"\s", "", str(value or "")).upper()
     if len(s) != 15 or valid_gstin(s):
         return value
     fixed = "".join(_TO_DIGIT.get(c, c) if i in (0, 1, 7, 8, 9, 10) else _TO_LETTER.get(c, c) if i in (2, 3, 4, 5, 6, 11, 13) else c
                     for i, c in enumerate(s))
-    for last in (fixed[14], _TO_DIGIT.get(fixed[14]) or _TO_LETTER.get(fixed[14])):
-        if last and valid_gstin(fixed[:14] + last):
-            return fixed[:14] + last
-    return value
+    either = lambda c: {c, _TO_DIGIT.get(c, c), _TO_LETTER.get(c, c)}
+    valid = [g for entity in either(fixed[12]) for last in either(fixed[14])
+             if valid_gstin(g := fixed[:12] + entity + "Z" + last)]
+    return valid[0] if len(valid) == 1 and valid[0][12] == s[12] else value
 
 
 def money(value):

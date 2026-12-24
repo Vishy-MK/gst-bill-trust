@@ -2,25 +2,29 @@
 
 Patram Innovision Hackathon, Track 3. [Patram 1.5](https://huggingface.co/bharatgenai/Patram1.5-7B) reads a bill, and this code decides, value by value, whether to **accept** it, **send it for review**, or **abstain**. A silent error is a wrong value that was accepted.
 
-**[See it decide on 90 bills](https://vishy-mk.github.io/gst-bill-trust/)** (in your browser, saved readings) &middot; [Video, 2:48](https://vishy-mk.github.io/gst-bill-trust/demo.mp4) (computer-generated voice) &middot; [Two-page write-up](docs/writeup.pdf)
+**[See it decide on 180 bills](https://vishy-mk.github.io/gst-bill-trust/)** (in your browser, saved readings) &middot; [Video, 2:48](https://vishy-mk.github.io/gst-bill-trust/demo.mp4) (computer-generated voice; shows the earlier 90-bill results) &middot; [Two-page write-up](docs/writeup.pdf)
 
-Results on sets that were scored only after every rule was frozen:
+Results on sets that were scored only after the rules being tested were frozen:
 
-| | 90 GST bills: wrong / accepted | sent to a person | 100 real receipts (CORD): wrong / accepted | sent to a person |
+| | 180 GST bills: wrong / accepted | sent to a person | 100 real receipts (CORD): wrong / accepted | sent to a person |
 |---|---|---|---|---|
-| Patram alone | 193 / 2,942 | 0.4% | 62 / 394 | 3.0% |
-| Arithmetic checks only | 55 / 2,605 | 11.8% | 36 / 319 | 21.4% |
-| Two readings agree only | 53 / 2,697 | 8.7% | 41 / 364 | 10.3% |
-| Patram's confidence, cut so it accepts as many as we do | 2 / 1,923 | 34.9% | 10 / 243 | 40.1% |
-| **This system** | **0 / 1,922** | 34.9% | **4 / 241** | 42.1% |
+| Patram alone | 344 / 5,934 | 1.0% | 62 / 394 | 3.0% |
+| Arithmetic checks only | 111 / 5,388 | 10.1% | 36 / 319 | 21.4% |
+| Two readings agree only | 78 / 5,509 | 8.1% | 41 / 364 | 10.3% |
+| Patram's confidence, cut so it accepts as many as we do | 12 / 4,544 | 24.2% | 10 / 243 | 40.1% |
+| **This system** | **1 / 4,544** | 24.2% | **4 / 241** | 42.1% |
 
-On an earlier held-out set of 135 GST bills the counts were 363 wrong for Patram alone, 8 for the confidence cut-off and 1 for this system. Across the 225 held-out GST bills this system cleared 61 without a person; the confidence cut-off cleared none, because nearly every bill has some value below the cut.
+This system cleared 47 of the 180 bills without a person, with no mistakes in them. The confidence cut-off cleared 1, because nearly every bill has some value below the cut.
 
-![Wrong accepted fields against share sent to a person, 135 held-out GST bills](docs/chart_test.png)
+**The one wrong value was a bug, now fixed.** Patram read a GSTIN ending `O1ZI` as `0IZI`. Two different corrections pass the check digit, and the code took the first one. It now sends such a GSTIN to a person. The table keeps the first scoring ([full output](results/report_fresh2_first_scoring.txt)); running today's code on the same bills gives 0 wrong of 4,541.
+
+An earlier version of the rules had 0 wrong of 1,922 on 90 other held-out bills, but sent 34.9% to a person. On the 180 bills, the newest rule accepts 386 more values than that version, all correct.
+
+![Wrong accepted fields against share sent to a person, 180 held-out GST bills](docs/chart_fresh2_first_scoring.png)
 
 ## Reproduce the results
 
-No GPU is needed. Patram's raw answers are saved in `results/`, and this prints every number above, plus results by scan type and layout, in about a minute:
+No GPU is needed. Patram's raw answers are saved in `results/`, and this prints these results with the fix included, plus results by scan type and layout, in about a minute:
 
 ```
 pip install -r requirements.txt
@@ -31,7 +35,7 @@ To check that the saved answers really come from Patram, read some bills again o
 
 ```
 pip install -r requirements-gpu.txt
-python verify_readings.py --split fresh --n 5
+python verify_readings.py --split fresh2 --n 5
 ```
 
 `kaggle_jobs/read_bills.py` is the script that made all the saved answers, on Kaggle's free T4 x2.
@@ -54,7 +58,7 @@ Patram's weights are gated, so accept the terms on its Hugging Face page and log
 2. **A plain transcription.** Patram's own Markdown mode is not told which fields we want. Each amount must appear there next to the right printed label, so a card payment is not accepted as cash.
 3. **The bill's own rules.** Quantity x rate, sums, tax rate, CGST = SGST, total in words, GSTIN check digit, and tax type against the two states.
 4. **Patram's confidence.** The weakest token in each value must reach 0.50.
-5. **Whole-page distrust.** If a failed check is explained by a misreading, nothing else on that page is accepted. On a poor scan, a value also needs a check that confirms it.
+5. **Whole-page distrust.** If a failed check is explained by a misreading, nothing else on that page is accepted. On a poor scan, a value also needs a check that confirms it. The exception, on GST bills only: a value both readings and the transcription agree on, that fails no check, and that Patram gave at least 0.99 for every token.
 
 A value found by no reading, or guessed differently each time, becomes an abstention with no value. Rules are in `gstbill/decide.py`, `gstbill/transcript.py` and `gstbill/rules.py`.
 
@@ -66,17 +70,18 @@ A value found by no reading, or guessed differently each time, becomes an absten
 | `cord_train` | 150 real receipts, CORD training split | tuning the receipt label words |
 | `test` | 135 generated GST bills | held out |
 | `cord` | 100 real receipts, CORD test split | held out in round 1; its errors led to step 2 |
-| `fresh` | 90 generated GST bills | held out, scored after the final freeze |
-| `cord_val` | 100 real receipts, CORD validation split | held out, scored after the final freeze |
+| `fresh` | 90 generated GST bills | held out in round 2; then helped choose the 0.99 rule in step 5 |
+| `fresh2` | 180 generated GST bills | held out, scored after that rule was frozen |
+| `cord_val` | 100 real receipts, CORD validation split | held out, scored after the receipt rules were frozen |
 
 Every GST bill is generated by `gstbill/synth.py`, with GSTINs that cannot belong to a real business. They come in five layouts (classic, boxed, thermal, handwriting font, Hindi-English) and nine conditions: clean, blur, skew, photocopy, low resolution, phone photo, a covered area, totals that do not add up, and text on the page that tries to instruct the model.
 
 ## Limits
 
 - The GST bills are synthetic and the handwriting is a font. Real GST bills were not tested.
-- About a third of the values still go to a person: 1 to 2% on clean pages, but 80 to 90% on photocopies and low-resolution scans.
+- About a quarter of the values still go to a person: 1 to 2% on clean pages and phone photos, but 50 to 75% on photocopies, blurred pages and low-resolution scans.
 - CORD is Indonesian receipts, not Indian bills. It tests the method on real photographs.
-- If all readings make the same mistake and no rule covers the value, it is accepted. This happened once: "PVC Pipe 1in" was read as "PVC Pipe lin".
+- If all readings make the same mistake and no rule covers the value, it is accepted. This happened once, on an earlier set: "PVC Pipe 1in" was read as "PVC Pipe lin".
 - Matching ignores letter case and separators, so SB/0547 and SB-0547 count as the same.
 
 ## Licences
