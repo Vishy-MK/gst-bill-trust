@@ -7,6 +7,7 @@ No GPU needed: readings are in results/readings_<split>.jsonl (made by kaggle_jo
 import argparse
 import json
 from collections import Counter, defaultdict
+from dataclasses import replace
 from pathlib import Path
 
 from PIL import Image
@@ -185,11 +186,12 @@ def run(split, a):
         plain = baseline_decisions(full, schema)
         before = decide(full, zoom, conf, poor[case_id], schema=schema)
         ours = decide(full, zoom, conf, poor[case_id], schema=schema, text=text)
+        older = decide(full, zoom, conf, poor[case_id], schema=replace(schema, sure_confidence=None), text=text)
         for name, d in (("Patram alone", plain),
                         ("Confidence cut-off only", confidence_decisions(full, conf, schema=schema)),
                         ("Arithmetic checks only", checks_decisions(full, schema)),
                         ("Two readings agree only", agreement_decisions(full, zoom, schema)),
-                        ("Without transcription", before), ("Our system", ours)):
+                        ("Without transcription", before), ("Round 2 rules", older), ("Our system", ours)):
             systems[name].append((rec["truth"], d))
         meta.append(rec)
         points += [(conf.get(k, 0), same(k, d["value"], t, schema.canonical))
@@ -199,7 +201,7 @@ def run(split, a):
     systems["Confidence, same share"] = [(labels[i]["truth"], confidence_decisions(full, conf, cut, schema)) for i, (full, _, conf, _) in bills.items()]
     show(f"All {len(meta)} documents ({split})", [(n, score(systems[n], schema)) for n in
          sorted(systems, key=["Patram alone", "Arithmetic checks only", "Two readings agree only", "Confidence cut-off only",
-                              "Confidence, same share", "Without transcription", "Our system"].index)])
+                              "Confidence, same share", "Without transcription", "Round 2 rules", "Our system"].index)])
     s = score(systems["Our system"], schema)
     print(f"95% upper limit on our silent error rate: {upper_bound(s['silent_errors'], s['accepted']):.2%} (fields treated as independent)")
     for group in ("variant", "layout") if schema is GST_BILL else ():

@@ -180,3 +180,43 @@ def test_half_rate_in_the_zoomed_reading_is_the_same_rate():
 def test_nothing_is_called_absent_on_a_misread_bill():
     out = run(bill(taxable_value="9,122.71"), bill())
     assert out["fields"]["igst"]["status"] == "review"
+
+
+def _page(b):
+    items = "\n".join(" ".join(i.values()) for i in b["items"])
+    return "\n".join([b["seller_name"], b["seller_gstin"], b["buyer_name"], b["buyer_gstin"], b["invoice_no"], b["invoice_date"], items,
+                      f"Taxable {b['taxable_value']}", f"CGST @ 2.5% {b['cgst']}", f"SGST @ 2.5% {b['sgst']}", f"Round off {b['round_off']}",
+                      f"Grand Total {b['total']}", b["amount_in_words"]])
+
+
+def _distrusted(confidence, text=True):
+    """The total was misread in one reading, so the page is distrusted. Returns the seller name's decision."""
+    page = _page(BILL) if text is True else text
+    return run(bill(total="10,929.00"), bill(), confidence=confidence, text=page)["fields"]["seller_name"]
+
+
+def test_a_nearly_certain_value_stands_on_a_distrusted_page():
+    out = _distrusted({"seller_name": 0.995})
+    assert out["status"] == "accept" and "nearly certain" in " ".join(out["reasons"])
+
+
+def test_a_merely_confident_value_does_not():
+    assert _distrusted({"seller_name": 0.985})["status"] == "review"
+    assert _distrusted({})["status"] == "review"  # unknown confidence is not certainty
+
+
+def test_certainty_needs_the_transcription_to_agree():
+    assert _distrusted({"seller_name": 0.999}, text=None)["status"] == "review"
+    assert _distrusted({"seller_name": 0.999}, text=_page(BILL).replace("Shree", "Shri"))["status"] == "review"
+
+
+def test_certainty_never_overrides_a_failed_check_or_a_disagreement():
+    sure = {k: 0.999 for k in FIELDS}
+    out = run(bill(total="10,929.00"), bill(), confidence=sure, text=_page(BILL))["fields"]
+    assert out["total"]["status"] == "review"
+
+
+def test_a_nearly_certain_value_stands_on_a_poor_scan():
+    page = _page(BILL)
+    poor = lambda c: run(bill(), poor_scan=True, confidence={"seller_name": c}, text=page)["fields"]["seller_name"]["status"]
+    assert (poor(0.995), poor(0.985)) == ("accept", "review")

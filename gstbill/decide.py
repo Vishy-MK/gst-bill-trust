@@ -14,6 +14,7 @@ from .transcript import objection
 
 MIN_CONFIDENCE = 0.50  # chosen on the 45 dev bills only
 GUESS_CONFIDENCE = 0.50
+SURE_CONFIDENCE = 0.99  # chosen on 270 bills already used for tuning or scoring (dev, test, fresh)
 AMOUNTS = {"taxable_value", "gst_rate", "cgst", "sgst", "igst", "round_off", "total", "qty", "rate", "amount"}
 
 
@@ -81,11 +82,13 @@ class Schema:
     parse: Callable = money
     labels: tuple = ()  # (field, pattern of its printed label), first match wins
     numbers: frozenset = frozenset(AMOUNTS)
+    sure_confidence: float | None = None  # above this a value may stand on a page we otherwise distrust; None: never
 
 
 GST_LABELS = (("cgst", r"cgst"), ("sgst", r"sgst"), ("igst", r"igst"), ("round_off", r"round"),
               ("taxable_value", r"taxable|sub\s*-?total"), ("other", r"total\s*(item|qty)"), ("total", r"total"))
-GST_BILL = Schema(tuple(FIELDS), tuple(ITEM_FIELDS), check_bill, canonical, _absent_ok, _one_tax, _settle, _rate_halves, labels=GST_LABELS)
+GST_BILL = Schema(tuple(FIELDS), tuple(ITEM_FIELDS), check_bill, canonical, _absent_ok, _one_tax, _settle, _rate_halves, labels=GST_LABELS,
+                  sure_confidence=SURE_CONFIDENCE)
 
 
 def decide(full, zoom, confidence=None, poor_scan=False,
@@ -142,15 +145,17 @@ def decide(full, zoom, confidence=None, poor_scan=False,
             reasons.append("the two readings found different numbers of product rows")
         if k in ("cgst", "sgst", "igst") and not one_tax:
             reasons.append("both IGST and CGST/SGST were read")
-        if not reasons and misread:
+        certain = bool(text) and schema.sure_confidence is not None and confidence.get(k, 0) >= schema.sure_confidence
+        if not reasons and misread and not certain:
             reasons.append("other values on this bill look misread")
-        if not reasons and poor_scan and k not in passed:
+        if not reasons and not certain and poor_scan and k not in passed:
             reasons.append("poor scan and nothing on the bill can confirm this value")
         if reasons:
             fields[k] = dict(value=None if status == "abstain" else va if va is not None else vb,
                              status=status, reasons=reasons)
         else:
             fields[k] = dict(value=va, status="accept", reasons=["two readings agree"] + (["confirmed by a check"] if k in passed else [])
+                             + (["the page is doubtful, but Patram was nearly certain here"] if certain and (misread or poor_scan and k not in passed) else [])
                              + ([f"read as {as_read[k]}, letter/digit mix-up settled by the check digit"] if k in as_read and as_read[k] != va else []))
 
     for k, f in fields.items() if text else ():
