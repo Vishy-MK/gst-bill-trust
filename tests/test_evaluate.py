@@ -65,3 +65,9 @@ def test_single_signal_baselines():
     assert checks_decisions(full)["fields"]["invoice_no"]["status"] == "accept"
     out = confidence_decisions(full, {"total": .9}, .95)
     assert out["fields"]["total"]["status"] == "review" and out["status"] == "review"
+
+
+def test_matched_cut_accepts_as_many_as_we_do():
+    from evaluate import matched_cut
+    points = [(0.9, True), (0.8, False), (0.7, True), (0.6, True)]
+    assert matched_cut(points, 2) == 0.8 and matched_cut(points, 99) == 0.6

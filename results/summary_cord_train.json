@@ -77,6 +77,19 @@
    "omitted": 0,
    "bills_with_silent_error": 4,
    "bills_auto": 9
+  },
+  "Confidence, same share": {
+   "bills": 150,
+   "fields": 620,
+   "accepted": 418,
+   "silent_errors": 26,
+   "accuracy_accepted": 0.937799043062201,
+   "to_person": 0.3258064516129032,
+   "errors_stopped": 71,
+   "correct_abstentions": 0,
+   "omitted": 0,
+   "bills_with_silent_error": 26,
+   "bills_auto": 1
   }
  },
  "risk_coverage": [

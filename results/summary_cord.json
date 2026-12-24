@@ -52,7 +52,7 @@
    "bills_with_silent_error": 21,
    "bills_auto": 69
   },
-  "Our system": {
+  "Without transcription": {
    "bills": 100,
    "fields": 400,
    "accepted": 283,
@@ -64,6 +64,32 @@
    "omitted": 0,
    "bills_with_silent_error": 15,
    "bills_auto": 6
+  },
+  "Our system": {
+   "bills": 100,
+   "fields": 400,
+   "accepted": 240,
+   "silent_errors": 5,
+   "accuracy_accepted": 0.9791666666666666,
+   "to_person": 0.4,
+   "errors_stopped": 73,
+   "correct_abstentions": 0,
+   "omitted": 0,
+   "bills_with_silent_error": 5,
+   "bills_auto": 4
+  },
+  "Confidence, same share": {
+   "bills": 100,
+   "fields": 385,
+   "accepted": 240,
+   "silent_errors": 12,
+   "accuracy_accepted": 0.95,
+   "to_person": 0.37662337662337664,
+   "errors_stopped": 53,
+   "correct_abstentions": 0,
+   "omitted": 0,
+   "bills_with_silent_error": 11,
+   "bills_auto": 2
   }
  },
  "risk_coverage": [

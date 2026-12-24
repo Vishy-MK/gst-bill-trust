@@ -104,7 +104,7 @@ def main():
 
     import gradio as gr
     with gr.Blocks(title="Zero silent errors for GST bills") as demo:
-        gr.Markdown("# Zero silent errors for GST bills\nPatram 1.5 reads the bill twice. A value is accepted only when both readings "
+        gr.Markdown("# Zero silent errors for GST bills\nPatram 1.5 reads the bill twice and transcribes it once. A value is accepted only when the readings "
                     "agree, Patram was sure, and the bill's own arithmetic does not argue against it.")
         with gr.Row():
             if a.replay:

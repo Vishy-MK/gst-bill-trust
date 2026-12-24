@@ -1,6 +1,7 @@
 """Scores saved Patram answers against the labels and prints every result in the write-up.
 
-python evaluate.py --split test
+python evaluate.py                  every set
+python evaluate.py --split test     one set
 No GPU needed: readings are in results/readings_<split>.jsonl (made by kaggle_jobs/read_bills.py).
 """
 import argparse
@@ -112,6 +113,12 @@ def risk_coverage(points):
     return out
 
 
+def matched_cut(points, accepted):
+    """The confidence cut-off that accepts as many fields as our system did. Chosen on the test set itself, which favours the baseline."""
+    ranked = sorted((p for p, _ in points), reverse=True)
+    return ranked[min(accepted, len(ranked)) - 1]
+
+
 def upper_bound(errors, n):
     """95% upper limit on the true error rate (Clopper-Pearson), found by bisection."""
     from math import comb
@@ -143,15 +150,31 @@ def load_split(split, data):
     return labels, {i: r["poor_scan"] for i, r in labels.items()}, receipts.RECEIPT, receipts.BANDS
 
 
+SPLITS = {
+    "dev": "45 GST bills used for tuning",
+    "cord_train": "150 real receipts from CORD's training split, used for tuning",
+    "test": "135 GST bills, held out; scored once before the transcription check existed and once after",
+    "cord": "100 real receipts from CORD's test split, held out; its first scoring led to the transcription check",
+    "fresh": "90 GST bills, held out; scored only after all rules were frozen",
+    "cord_val": "100 real receipts from CORD's validation split, held out; scored only after all rules were frozen",
+}
+
+
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--split", default="test", help="dev, test, fresh, cord, cord_train or cord_val")
+    p.add_argument("--split", default="all", choices=["all", *SPLITS])
     p.add_argument("--data", type=Path, default=Path("data"))
     p.add_argument("--readings", type=Path)
     p.add_argument("--errors", action="store_true", help="list every silent error")
     a = p.parse_args()
-    labels, poor, schema, bands = load_split(a.split, a.data)
-    bills = load_bills(a.readings or Path("results") / f"readings_{a.split}.jsonl", schema, bands)
+    for split in SPLITS if a.split == "all" else [a.split]:
+        print(f"\n===== {split}: {SPLITS[split]}")
+        run(split, a)
+
+
+def run(split, a):
+    labels, poor, schema, bands = load_split(split, a.data)
+    bills = load_bills(a.readings or Path("results") / f"readings_{split}.jsonl", schema, bands)
     missing = set(labels) - set(bills)
     if missing:
         print(f"WARNING: {len(missing)} documents have no readings and are left out")
@@ -172,7 +195,11 @@ def main():
         points += [(conf.get(k, 0), same(k, d["value"], t, schema.canonical))
                    for k, t, d in field_results([(rec["truth"], plain)], schema) if d["status"] == "accept"]
 
-    show(f"All {len(meta)} documents ({a.split})", [(n, score(v, schema)) for n, v in systems.items()])
+    cut = matched_cut(points, score(systems["Our system"], schema)["accepted"])
+    systems["Confidence, same share"] = [(labels[i]["truth"], confidence_decisions(full, conf, cut, schema)) for i, (full, _, conf, _) in bills.items()]
+    show(f"All {len(meta)} documents ({split})", [(n, score(systems[n], schema)) for n in
+         sorted(systems, key=["Patram alone", "Arithmetic checks only", "Two readings agree only", "Confidence cut-off only",
+                              "Confidence, same share", "Without transcription", "Our system"].index)])
     s = score(systems["Our system"], schema)
     print(f"95% upper limit on our silent error rate: {upper_bound(s['silent_errors'], s['accepted']):.2%} (fields treated as independent)")
     for group in ("variant", "layout") if schema is GST_BILL else ():
@@ -186,7 +213,7 @@ def main():
                     print(f"SILENT {m['id']} {m.get('layout', '')} {k}: read {d['value']!r}, label says {t!r}")
     curve = risk_coverage(points)
     Path("results").mkdir(exist_ok=True)
-    Path(f"results/summary_{a.split}.json").write_text(json.dumps(
+    Path(f"results/summary_{split}.json").write_text(json.dumps(
         dict(systems={n: score(v, schema) for n, v in systems.items()},
              risk_coverage=curve[:: max(1, len(curve) // 200)] + curve[-1:]), indent=1))
 

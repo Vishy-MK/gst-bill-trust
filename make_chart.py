@@ -20,7 +20,9 @@ def main(split):
     curve = [(100 * (1 - share), 100 * wrong) for share, wrong in data["risk_coverage"]]
     ax.plot(*zip(*curve), color="#bdbdbd", lw=2, zorder=1)
     top = 0
-    for name, (dx, dy, side) in PLACES.items():
+    places = PLACES if split != "cord_val" else {**PLACES, "Two readings agree only": (4, 18, "left"), "Arithmetic checks only": (10, -8, "left"),
+                                                 "Confidence cut-off only": (10, 12, "left")}
+    for name, (dx, dy, side) in places.items():
         s = data["systems"][name]
         x, y = 100 * s["to_person"], 100 * (1 - s["accuracy_accepted"])
         top, ours = max(top, y), name == "Our system"
@@ -28,7 +30,8 @@ def main(split):
         ax.annotate(f"{name}: {s['silent_errors']} wrong of {s['accepted']:,}", (x, y), (dx, dy), textcoords="offset points", ha=side, va="center",
                     color=INK if ours else SOFT, fontweight="bold" if ours else "normal", zorder=2,
                     bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
-    ax.set(xlim=(0, 60), ylim=(-top * .09, top * 1.12), xlabel="Fields sent to a person (%)", ylabel="Accepted fields that are wrong (%)")
+    ax.set(xlim=(0, 60), ylim=(-top * .17, top * 1.12), xlabel="Fields sent to a person (%)", ylabel="Accepted fields that are wrong (%)")
+    ax.set_yticks([t for t in ax.get_yticks() if 0 <= t <= top * 1.12])
     ax.axhline(0, color="#bdbdbd", lw=1, zorder=0)
     ax.grid(axis="y", color=GRID, lw=1)
     ax.set_axisbelow(True)
