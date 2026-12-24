@@ -5,7 +5,7 @@ import torch
 from transformers import AutoModelForImageTextToText, AutoProcessor, LogitsProcessor
 
 from . import receipts
-from .extract import SCHEMA_PROMPT
+from .extract import PROMPTS, SCHEMA_PROMPT
 from .readings import BANDS, band_prompt, crops
 
 MODEL_ID = "bharatgenai/Patram1.5-7B"
@@ -62,17 +62,22 @@ class Patram:
         return results
 
 
+def text_job(image):
+    """Patram's own parsing mode, which keeps the printed label next to each amount."""
+    return "text", image, PROMPTS["markdown"]
+
+
 def bill_jobs(image):
-    """The four questions asked of every bill: the whole page, then three enlarged crops."""
+    """The questions asked of every bill: the whole page, three enlarged crops, and a plain transcription."""
     image = image.convert("RGB")
     parts = crops(image)
-    return [("full", image, SCHEMA_PROMPT)] + [(name, parts[name], band_prompt(name)) for name in BANDS]
+    return [("full", image, SCHEMA_PROMPT)] + [(name, parts[name], band_prompt(name)) for name in BANDS] + [text_job(image)]
 
 
 def receipt_jobs(image):
     image = image.convert("RGB")
     parts = crops(image, receipts.BANDS)
-    return [("full", image, receipts.FULL_PROMPT)] + [(n, parts[n], receipts.PROMPTS[n]) for n in receipts.BANDS]
+    return [("full", image, receipts.FULL_PROMPT)] + [(n, parts[n], receipts.PROMPTS[n]) for n in receipts.BANDS] + [text_job(image)]
 
 
 def read_bill(patram, image):

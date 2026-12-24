@@ -51,7 +51,8 @@ def test_load_bills_joins_readings(tmp_path):
             dict(id="a", reading="totals", answer=json.dumps({"total": BILL["total"]}), pieces=[])]
     p = tmp_path / "r.jsonl"
     p.write_text("\n".join(map(json.dumps, rows)), encoding="utf-8")
-    full, zoom, conf = load_bills(p)["a"]
+    full, zoom, conf, text = load_bills(p)["a"]
+    assert text is None
     assert full == BILL and zoom["total"] == BILL["total"] and conf == {}
 
 

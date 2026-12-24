@@ -10,6 +10,7 @@ from typing import Callable
 from .extract import FIELDS, ITEM_FIELDS
 from .gst import money, normal_words, settle_gstin
 from .rules import check_bill
+from .transcript import objection
 
 MIN_CONFIDENCE = 0.50  # chosen on the 45 dev bills only
 GUESS_CONFIDENCE = 0.50
@@ -77,14 +78,19 @@ class Schema:
     one_tax: Callable = lambda flat: True
     settle: Callable = lambda bill: bill
     equivalent: Callable = lambda field, a, b, flat: False
+    parse: Callable = money
+    labels: tuple = ()  # (field, pattern of its printed label), first match wins
+    numbers: frozenset = frozenset(AMOUNTS)
 
 
-GST_BILL = Schema(tuple(FIELDS), tuple(ITEM_FIELDS), check_bill, canonical, _absent_ok, _one_tax, _settle, _rate_halves)
+GST_LABELS = (("cgst", r"cgst"), ("sgst", r"sgst"), ("igst", r"igst"), ("round_off", r"round"),
+              ("taxable_value", r"taxable|sub\s*-?total"), ("other", r"total\s*(item|qty)"), ("total", r"total"))
+GST_BILL = Schema(tuple(FIELDS), tuple(ITEM_FIELDS), check_bill, canonical, _absent_ok, _one_tax, _settle, _rate_halves, labels=GST_LABELS)
 
 
 def decide(full, zoom, confidence=None, poor_scan=False,
-           min_confidence=MIN_CONFIDENCE, guess_confidence=GUESS_CONFIDENCE, schema=GST_BILL):
-    """full, zoom: bills read from the whole page and from enlarged crops (None if unusable)."""
+           min_confidence=MIN_CONFIDENCE, guess_confidence=GUESS_CONFIDENCE, schema=GST_BILL, text=None):
+    """full, zoom: bills read from the whole page and from enlarged crops (None if unusable). text: plain transcription."""
     if full is None:
         return dict(status="abstain", fields={}, reasons=["Patram gave no usable reading of this document"])
     confidence = confidence or {}
@@ -146,6 +152,11 @@ def decide(full, zoom, confidence=None, poor_scan=False,
         else:
             fields[k] = dict(value=va, status="accept", reasons=["two readings agree"] + (["confirmed by a check"] if k in passed else [])
                              + ([f"read as {as_read[k]}, letter/digit mix-up settled by the check digit"] if k in as_read and as_read[k] != va else []))
+
+    for k, f in fields.items() if text else ():
+        why = objection(k, as_read.get(k) if k in as_read else a.get(k), text, schema) if f["status"] == "accept" else None
+        if why:
+            fields[k] = {**f, "status": "review", "reasons": [why]}
 
     need = [k for k, f in fields.items() if f["status"] != "accept"]
     return dict(status="review" if need else "accept", fields=fields,

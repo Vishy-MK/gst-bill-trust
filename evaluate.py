@@ -18,7 +18,7 @@ from gstbill.readings import BANDS, field_confidence, merge_bands
 
 
 def load_bills(path, schema=GST_BILL, bands=BANDS):
-    """{bill id: (full reading, zoomed reading, confidence)}"""
+    """{bill id: (full reading, zoomed reading, confidence, transcription or None)}"""
     keys = (schema.fields, schema.item_fields)
     rows = defaultdict(dict)
     for line in open(path, encoding="utf-8"):
@@ -28,7 +28,8 @@ def load_bills(path, schema=GST_BILL, bands=BANDS):
     for case_id, r in rows.items():
         full = r.get("full", {})
         zoom = merge_bands({n: r[n]["answer"] for n in bands if n in r}, bands, *keys)
-        out[case_id] = (to_bill(full.get("answer"), *keys), zoom, field_confidence(full.get("pieces", []), *keys))
+        out[case_id] = (to_bill(full.get("answer"), *keys), zoom, field_confidence(full.get("pieces", []), *keys),
+                        r.get("text", {}).get("answer"))
     return out
 
 
@@ -133,18 +134,18 @@ def show(title, rows):
 
 def load_split(split, data):
     """({id: label row with truth, variant, layout}, {id: scan is poor}, schema, bands)"""
-    if split != "cord":
+    if not split.startswith("cord"):
         folder = data / split
         labels = {r["id"]: r for r in map(json.loads, open(folder / "labels.jsonl", encoding="utf-8"))}
         poor = {i: bool(scan_problems(Image.open(folder / r["image"]))) for i, r in labels.items()}
         return labels, poor, GST_BILL, BANDS
-    labels = {r["id"]: r for r in map(json.loads, open("results/labels_cord.jsonl", encoding="utf-8"))}
+    labels = {r["id"]: r for r in map(json.loads, open(f"results/labels_{split}.jsonl", encoding="utf-8"))}
     return labels, {i: r["poor_scan"] for i, r in labels.items()}, receipts.RECEIPT, receipts.BANDS
 
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--split", default="test", help="dev, test or cord")
+    p.add_argument("--split", default="test", help="dev, test, fresh, cord, cord_train or cord_val")
     p.add_argument("--data", type=Path, default=Path("data"))
     p.add_argument("--readings", type=Path)
     p.add_argument("--errors", action="store_true", help="list every silent error")
@@ -156,14 +157,16 @@ def main():
         print(f"WARNING: {len(missing)} documents have no readings and are left out")
 
     systems, meta, points = defaultdict(list), [], []
-    for case_id, (full, zoom, conf) in bills.items():
+    for case_id, (full, zoom, conf, text) in bills.items():
         rec = labels[case_id]
         plain = baseline_decisions(full, schema)
-        ours = decide(full, zoom, conf, poor[case_id], schema=schema)
+        before = decide(full, zoom, conf, poor[case_id], schema=schema)
+        ours = decide(full, zoom, conf, poor[case_id], schema=schema, text=text)
         for name, d in (("Patram alone", plain),
                         ("Confidence cut-off only", confidence_decisions(full, conf, schema=schema)),
                         ("Arithmetic checks only", checks_decisions(full, schema)),
-                        ("Two readings agree only", agreement_decisions(full, zoom, schema)), ("Our system", ours)):
+                        ("Two readings agree only", agreement_decisions(full, zoom, schema)),
+                        ("Without transcription", before), ("Our system", ours)):
             systems[name].append((rec["truth"], d))
         meta.append(rec)
         points += [(conf.get(k, 0), same(k, d["value"], t, schema.canonical))

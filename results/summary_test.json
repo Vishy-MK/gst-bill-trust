@@ -52,6 +52,19 @@
    "bills_with_silent_error": 39,
    "bills_auto": 58
   },
+  "Without transcription": {
+   "bills": 135,
+   "fields": 4425,
+   "accepted": 2927,
+   "silent_errors": 1,
+   "accuracy_accepted": 0.9996583532627263,
+   "to_person": 0.33853107344632766,
+   "errors_stopped": 363,
+   "correct_abstentions": 15,
+   "omitted": 0,
+   "bills_with_silent_error": 1,
+   "bills_auto": 41
+  },
   "Our system": {
    "bills": 135,
    "fields": 4425,

@@ -33,7 +33,8 @@ def label(key):
 def decide_from_answers(image, answers):
     """answers: {reading: (text, pieces)}"""
     full, pieces = answers["full"]
-    return decide(to_bill(full), merge_bands({n: answers[n][0] for n in BANDS}), field_confidence(pieces), bool(scan_problems(image)))
+    return decide(to_bill(full), merge_bands({n: answers[n][0] for n in BANDS}), field_confidence(pieces), bool(scan_problems(image)),
+                  text=answers["text"][0])
 
 
 CHECKS = dict(
@@ -45,7 +46,7 @@ CHECKS = dict(
 
 def explain(reason):
     if not reason.startswith("failed check: "):
-        return reason
+        return reason.replace("not in the transcription", "does not appear in Patram's plain transcription of the page")
     name = reason.split(": ", 1)[1]
     return CHECKS.get(name, "quantity x rate does not equal the amount" if name.endswith("_product") else name)
 
@@ -86,7 +87,7 @@ def main():
         def show(case_id):
             image = Image.open(folder / labels[case_id]["image"])
             problems = scan_problems(image)
-            return image, to_html(decide(*bills[case_id], bool(problems)), problems)
+            return image, to_html(decide(*bills[case_id][:3], bool(problems), text=bills[case_id][3]), problems)
     else:
         from gstbill.patram import MODEL_ID, Patram, read_bill
         patram = Patram(a.model or MODEL_ID)

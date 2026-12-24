@@ -2,6 +2,7 @@ import json
 
 from PIL import Image
 
+from tests.test_transcript import BILL_TEXT
 from app import decide_from_answers, label, to_html
 from gstbill.readings import BANDS
 from test_decide import BILL, bill, run
@@ -14,7 +15,7 @@ def test_page_escapes_text_read_from_the_bill():
 
 def test_answers_to_decision():
     text = json.dumps(BILL)
-    out = decide_from_answers(Image.new("RGB", (1000, 1000), "white"), {n: (text, []) for n in ["full", *BANDS]})
+    out = decide_from_answers(Image.new("RGB", (1000, 1000), "white"), {**{n: (text, []) for n in ["full", *BANDS]}, "text": (BILL_TEXT, [])})
     assert out["fields"]["total"]["value"] == BILL["total"]
     assert out["fields"]["total"]["status"] == "accept"
 
