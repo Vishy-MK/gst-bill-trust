@@ -157,6 +157,7 @@ SPLITS = {
     "test": "135 GST bills, held out; scored once before the transcription check existed and once after",
     "cord": "100 real receipts from CORD's test split, held out; its first scoring led to the transcription check",
     "fresh": "90 GST bills, held out; scored only after all rules were frozen",
+    "fresh2": "180 GST bills, held out; scored only after the round 3 rule was frozen",
     "cord_val": "100 real receipts from CORD's validation split, held out; scored only after all rules were frozen",
 }
 
