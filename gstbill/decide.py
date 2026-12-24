@@ -154,7 +154,7 @@ def decide(full, zoom, confidence=None, poor_scan=False,
                              + ([f"read as {as_read[k]}, letter/digit mix-up settled by the check digit"] if k in as_read and as_read[k] != va else []))
 
     for k, f in fields.items() if text else ():
-        why = objection(k, as_read.get(k) if k in as_read else a.get(k), text, schema) if f["status"] == "accept" else None
+        why = objection(k, as_read.get(k) if k in as_read else a.get(k), text, schema, a.get("total")) if f["status"] == "accept" else None
         if why:
             fields[k] = {**f, "status": "review", "reasons": [why]}
 

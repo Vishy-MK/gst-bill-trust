@@ -4,6 +4,7 @@ Two JSON readings can agree on a wrong field name, because both were asked the s
 transcription is not told which fields we want, so it does not share that mistake.
 """
 import re
+import unicodedata
 
 _AMOUNT = re.compile(r"(?<![\w.,/])-?\d[\d.,]*(?![\d.,]*\s*%)(?![\w/])")
 _LETTER = re.compile(r"[^\W\d_]")
@@ -11,7 +12,9 @@ _LETTER = re.compile(r"[^\W\d_]")
 
 def _lines(text):
     for line in re.sub(r"```\w*", "", text or "").splitlines():
-        line = re.sub(r"<[^>]*>|[*#|]", " ", line).strip()
+        line = re.sub(r"<[^>]*>|[*#|]", " ", line)
+        line = re.sub(r"(?i)\b(rp|rs|inr|idr)\.?\s*(?=\d)|(?<!\d)\.(?=\d)", " ", line)  # Rp116000 and .20,000
+        line = re.sub(r"(?<=\d) (?=000\b)", "", line).strip()  # 28 000
         if line and not re.fullmatch(r"[-=:.\s]+", line):
             yield line
 
@@ -22,25 +25,27 @@ def amounts(text, parse):
     for line in _lines(text):
         found = [(m, parse(m.group().rstrip(".,"))) for m in _AMOUNT.finditer(line)]
         found = [(m, v) for m, v in found if v is not None]
-        label = line
-        for m, _ in found:
-            label = label.replace(m.group(), " ")
         if not found:
             waiting = f"{waiting} {line}".strip()
             continue
-        if not _LETTER.search(re.sub(r"(?i)\b(rp|rs|inr|idr)\b", "", label)):
-            label = waiting
-        out += [(label.strip(), v) for _, v in found]
+        label, end = waiting, 0
+        for m, v in found:  # "Pay Cash 80,000 Change 11,000" holds two labels
+            before = line[end:m.start()]
+            if _LETTER.search(re.sub(r"(?i)\b(rp|rs|inr|idr)\b", "", before)):
+                label = before.strip()
+            out.append((label, v))
+            end = m.end()
         waiting = ""
     return out
 
 
 def name_of(label, labels):
     """The field a printed label stands for, "other" for a known different thing, None when unknown."""
+    label = "".join(c for c in unicodedata.normalize("NFD", label) if not unicodedata.combining(c))  # Tunaí -> Tunai
     return next((field for field, pattern in labels if re.search(pattern, label, re.I)), None)
 
 
-def objection(field, value, text, schema):
+def objection(field, value, text, schema, total=None):
     """Why the transcription argues against this value, or None."""
     name = field.rsplit(".", 1)[-1]
     parse = schema.parse
@@ -53,7 +58,9 @@ def objection(field, value, text, schema):
         near = [label for label, v in found if amount is not None and abs(v) == abs(amount)]
         if not near:
             return "not in the transcription"
-        if any(name_of(label, schema.labels) == field for label in near):
+        names = {name_of(label, schema.labels) for label in near}
+        # "Total 107.000, Tax 10.000, Grand Total 117.000": the first total is the subtotal.
+        if field in names or (field == "subtotal" and "total" in names and parse(total) not in (None, amount)):
             return None
         return f"printed next to \"{near[-1][:40]}\""
     if value is None:

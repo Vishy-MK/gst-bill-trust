@@ -55,11 +55,11 @@ def check_receipt(r):
 # English and Indonesian words printed beside the amounts. First match wins.
 LABELS = (
     ("other", r"non[\s-]*(tunai|cash)|pembulatan|round|total\s*(item|qty|pcs)"),
-    ("change", r"kembali|change|\bcg\b"), ("subtotal", r"sub\s*-?\s*(total|ttl)"),
-    ("tax", r"\btax|pajak|\bppn|\bpb\s*-?1|\bvat\b|\bgst\b"), ("service", r"serv|\bsvc|layanan"),
+    ("change", r"kembal|change|\bcg\b"), ("subtotal", r"sub\W*(total|ttl)"),
+    ("tax", r"\btax|pajak|\bppn|\bpb\s*-?[1il]|\bp\.?\s*rest|\bvat\b|\bgst\b"), ("service", r"serv|\bsvc|\bsc\b|layanan"),
     ("discount", r"disc|diskon|potongan|promo|voucher"),
-    ("other", r"card|visa|master|debit|debet|kredit|credit|\bedc\b|go-?pay|\bovo\b|flazz"),
-    ("cash", r"tunai|cash|tender"), ("total", r"total|jumlah|\bttl\b|\btl\b"))
+    ("other", r"card|visa|master|debit|debet|kredit|credit|\bedc\b|go-?pay|\bovo\b|\bbca\b|flazz"),
+    ("cash", r"tunai|cash|tender"), ("total", r"total|jumlah|\bttl\b|\btl\b|\bdue?\b"))
 RECEIPT = Schema(FIELDS, ITEM_FIELDS, check_receipt, canonical, lambda field, flat, checks: field != "total" and "." not in field,
                  parse=rupiah, labels=LABELS, numbers=frozenset({"qty", "price"}))
 

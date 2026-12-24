@@ -39,7 +39,7 @@ def test_percentages_are_not_amounts():
 @pytest.mark.parametrize("label,want", [
     ("Sub Total", "subtotal"), ("GRAND TOTAL", "total"), ("Total Kembalian", "change"), ("Total Item:", "other"), ("TOTAL (2 item)", "total"),
     ("NON TUNAI", "other"), ("Tunai", "cash"), ("VISA MASTER", "other"), ("Debet Card", "other"), ("PEMBULATAN", "other"), ("PAJAK PPN", "tax"),
-    ("Service Charge", "service"), ("Diskon", "discount"), ("Nasi Goreng", None)])
+    ("Service Charge", "service"), ("Diskon", "discount"), ("Nasi Goreng", None), ("Tunaí", "cash"), ("Kemballi", "change")])
 def test_receipt_labels(label, want):
     assert name_of(label, receipts.LABELS) == want
 
@@ -70,3 +70,21 @@ def test_value_not_in_the_transcription_goes_to_review():
 
 def test_no_transcription_leaves_the_decision_alone():
     assert run(bill(), text=None) == run(bill())
+
+
+@pytest.mark.parametrize("line,want", [
+    ("Total: Rp116000.00", [("total", 116000)]), ("CASH .20,000", [("cash", 20000)]), ("GRAND TOTAL 28 000", [("total", 28000)]),
+    ("Pay Cash 80,000 Change :11,000", [("cash", 80000), ("change", 11000)]), ("~CASH [25,000] 25,000", [("cash", 25000), ("cash", 25000)]),
+    ("CHANGE DUE 22 000", [("change", 22000)]), ("AMOUNT DUE 27500", [("total", 27500)]), ("SUB. TOTAL 22,727", [("subtotal", 22727)]),
+    ("PBI: 2,727", [("tax", 2727)]), ("P.Rest 10 % 2.273", [("tax", 2273)]), ("SC(3%) Rp 1.950", [("service", 1950)])])
+def test_ways_receipts_print_an_amount(line, want):
+    assert [(name_of(label, receipts.LABELS), v) for label, v in amounts(line, rupiah)] == want
+
+
+def test_a_plain_total_line_is_the_subtotal_only_when_a_different_total_follows():
+    r = {**R, "subtotal": "107.000", "tax": "10.000", "total": "117.000", "cash": None, "change": None}
+    out = decide(r, r, schema=RECEIPT, text="TOTAL : 107.000\nTAX : 10.000\nGRAND TOTAL 117.000")
+    assert out["fields"]["subtotal"]["status"] == "accept"
+    r = {**r, "subtotal": "117.000", "tax": None}
+    out = decide(r, r, schema=RECEIPT, text="Total. 117.000")
+    assert out["fields"]["subtotal"]["status"] == "review" and out["fields"]["total"]["status"] == "accept"
