@@ -1,0 +1,50 @@
+
+All 135 documents (test)
+                           fields accepted silent accuracy to person  bills ok to post
+Patram alone                 4426     4403    363   91.76%      0.5%         135/135
+Confidence cut-off only      4426     2925      8   99.73%     33.9%           0/135
+Arithmetic checks only       4426     3889    126   96.76%     12.1%          57/135
+Two readings agree only      4426     4047     99   97.55%      8.6%          58/135
+Our system                   4425     2927      1   99.97%     33.9%          41/135
+95% upper limit on our silent error rate: 0.16% (fields treated as independent)
+
+Patram alone, by variant
+                           fields accepted silent accuracy to person  bills ok to post
+low_res                       502      500     79   84.20%      0.4%          15/15
+skew                          481      480     25   94.79%      0.2%          15/15
+injection                     511      511      3   99.41%      0.0%          15/15
+photocopy                     497      494    162   67.21%      0.6%          15/15
+mismatch                      481      481      0  100.00%      0.0%          15/15
+photo                         486      486      5   98.97%      0.0%          15/15
+blur                          492      490     82   83.27%      0.4%          15/15
+clean                         498      498      4   99.20%      0.0%          15/15
+occluded                      478      463      3   99.35%      3.1%          15/15
+
+Our system, by variant
+                           fields accepted silent accuracy to person  bills ok to post
+low_res                       502       99      0  100.00%     80.3%           0/15
+skew                          483      291      0  100.00%     39.8%           5/15
+injection                     511      507      0  100.00%      0.8%          12/15
+photocopy                     495       51      0  100.00%     89.7%           0/15
+mismatch                      481      399      0  100.00%     17.0%           0/15
+photo                         486      483      0  100.00%      0.6%          12/15
+blur                          491      141      0  100.00%     71.3%           0/15
+clean                         498      494      0  100.00%      0.8%          12/15
+occluded                      478      462      1   99.78%      3.3%           0/15
+
+Patram alone, by layout
+                           fields accepted silent accuracy to person  bills ok to post
+thermal                       965      961     78   91.88%      0.4%          27/27
+boxed                         855      852     29   96.60%      0.4%          27/27
+handwritten                   822      815    134   83.56%      0.9%          27/27
+bilingual                     905      899     67   92.55%      0.7%          27/27
+classic                       879      876     55   93.72%      0.3%          27/27
+
+Our system, by layout
+                           fields accepted silent accuracy to person  bills ok to post
+thermal                       965      535      0  100.00%     44.6%           8/27
+boxed                         855      604      0  100.00%     29.4%           9/27
+handwritten                   822      499      0  100.00%     39.3%           5/27
+bilingual                     905      630      0  100.00%     30.4%          10/27
+classic                       878      659      1   99.85%     24.9%           9/27
+SILENT occluded_000 classic items.2.description: read 'PVC Pipe lin', label says 'PVC Pipe 1in'

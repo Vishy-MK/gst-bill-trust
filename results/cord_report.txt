@@ -1,0 +1,31 @@
+
+All 100 documents (cord)
+                           fields accepted silent accuracy to person  bills ok to post
+Patram alone                  385      374     54   85.56%      2.9%         100/100
+Confidence cut-off only       385      241     12   95.02%     37.4%           2/100
+Arithmetic checks only        385      308     28   90.91%     20.0%          81/100
+Two readings agree only       385      352     34   90.34%      8.6%          69/100
+Our system                    400      283     22   92.23%     29.2%           6/100
+95% upper limit on our silent error rate: 10.91% (fields treated as independent)
+SILENT cord_091  subtotal: read '21,000', label says None
+SILENT cord_067  subtotal: read '9.500,00', label says None
+SILENT cord_009  cash: read None, label says '50000'
+SILENT cord_009  change: read None, label says '14000'
+SILENT cord_012  subtotal: read '120,000', label says None
+SILENT cord_012  tax: read '0', label says None
+SILENT cord_012  cash: read '120,000', label says None
+SILENT cord_024  subtotal: read 'Rp.118.000', label says None
+SILENT cord_037  total: read '20.000', label says None
+SILENT cord_071  subtotal: read '198000', label says None
+SILENT cord_071  cash: read None, label says '200200'
+SILENT cord_071  change: read None, label says '22000'
+SILENT cord_079  subtotal: read '22.000', label says None
+SILENT cord_060  tax: read None, label says '-'
+SILENT cord_065  tax: read None, label says '-'
+SILENT cord_055  cash: read '54,000', label says None
+SILENT cord_073  subtotal: read '22.000', label says None
+SILENT cord_082  cash: read '385,000', label says None
+SILENT cord_088  cash: read '47,000', label says None
+SILENT cord_099  tax: read '6,818', label says '0'
+SILENT cord_099  service: read '2', label says None
+SILENT cord_099  cash: read '75,000', label says '0'
